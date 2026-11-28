@@ -1,0 +1,122 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monopoli Biblico</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Georgia,serif;margin:0;padding:8px;background:radial-gradient(#4a3520,#1b120a);color:#2b2118;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+h2,h3,h4{color:#f6ecd2;margin:8px 0}.mc h3{color:#2b2118}
+button{padding:9px 14px;border:0;border-radius:10px;background:linear-gradient(#d4a23f,#9a6f1e);color:#fff;font:bold 14px Georgia,serif;margin:3px;box-shadow:0 2px 0 #5d4210}
+button:active{transform:translateY(2px)}button.s{padding:3px 8px;font-size:12px}button.g{background:linear-gradient(#999,#666);box-shadow:0 2px 0 #333}button.r{background:linear-gradient(#d55,#922);box-shadow:0 2px 0 #511}
+input[type=text],input[type=number]{padding:8px;font-size:16px;margin:3px;border:2px solid #b8892b;border-radius:8px;width:150px}
+.box{max-width:420px;text-align:center;margin-top:40px;color:#f6ecd2}
+.wrap{position:relative;width:min(96vw,720px);aspect-ratio:1;box-shadow:0 8px 30px #000;border:4px solid #6b4a1a;border-radius:6px}
+.board{display:grid;grid-template:repeat(11,1fr)/repeat(11,1fr);width:100%;height:100%;background:#e8dcb5}
+.sq{background:linear-gradient(#fffaf0,#efe2bf);border:1px solid #8a7048;position:relative;display:flex;flex-direction:column;align-items:center;font-size:clamp(5px,1.3vw,10px);text-align:center;overflow:hidden;line-height:1.1;background-size:cover;background-position:center;transition:box-shadow .5s}
+.sq .b{height:18%;width:100%;flex:none}.art{font-size:clamp(11px,3.4vw,25px);flex:1;display:flex;align-items:center}
+.nm{padding:0 1px;font-weight:bold}.pr{font-size:.9em;opacity:.8}.ho{position:absolute;top:19%;right:0;font-size:1.1em}
+.sq.ph .nm,.sq.ph .pr{background:rgba(0,0,0,.6);color:#fff;width:100%}
+.sq.m{filter:grayscale(1) opacity(.5)}.sq.cur{outline:3px solid #c0392b;outline-offset:-3px;z-index:2}
+.sq.fl{animation:glow 1s}
+@keyframes glow{0%{transform:scale(1.25);filter:brightness(1.5);z-index:3}100%{transform:scale(1)}}
+#tks .t{position:absolute;width:2.6%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px #000;transition:left .13s linear,top .13s linear;pointer-events:none;z-index:5}
+#tks .t.cur{animation:pl 1s infinite}#tks .t.x{display:none}
+@keyframes pl{50%{transform:scale(1.5)}}
+.mid{grid-area:2/2/11/11;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:clamp(10px,2.3vw,16px);background:radial-gradient(#fff8e0,#e6d5a0 80%);color:#2b2118}
+.mid h1{margin:0 0 4px;font-size:1.6em;letter-spacing:2px;color:#7a5412}
+.die{font-size:clamp(34px,10vw,70px);line-height:1;margin:0 4px;display:inline-block}
+.dc.shake{animation:sh .25s infinite}@keyframes sh{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.card{background:#fff3c4;border:2px solid #b8892b;border-radius:10px;padding:8px;margin:6px;max-width:92%;box-shadow:0 3px 8px #0005}
+.card.new{animation:pop .5s}@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.side{width:min(96vw,720px);margin-top:10px;font-size:14px}
+.pl{padding:6px 8px;border-radius:8px;margin:3px 0;background:#f6ecd2;position:relative;border:2px solid transparent}
+.pl.me{border-color:#3b5b92}.pl.tn{background:#ffe9a8}
+.dot,.tkd{display:inline-block;width:1em;height:1em;border-radius:50%;border:1px solid #000;vertical-align:middle;margin-right:4px}
+.mo.up{color:#1a8f3a;animation:pop .5s}.mo.dn{color:#c0392b;animation:pop .5s}
+.fl2{position:absolute;right:10px;top:0;font-weight:bold;font-style:normal;animation:rise 1.6s forwards}
+@keyframes rise{to{transform:translateY(-26px);opacity:0}}
+.lg{font-size:12px;max-height:120px;overflow:auto;background:#f6ecd2;padding:6px;border-radius:8px}
+.mdl{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50}
+.mc{background:#f6ecd2;border-radius:14px;padding:14px;width:min(92vw,420px);max-height:88vh;overflow:auto;animation:pop .3s}
+.mc label{display:block;font-size:13px;margin:2px 0}
+.cf{position:fixed;top:-30px;font-size:26px;animation:fall 3s linear forwards;z-index:60}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head><body>
+<div id="j" class="box"><h2>✨ Monopoli Biblico ✨</h2>
+<input type="text" id="nm" placeholder="Il tuo nome" maxlength="14"><br>
+<button onclick="J(true)">Crea partita</button><br>
+<input type="text" id="cd" placeholder="Codice" maxlength="4" style="text-transform:uppercase;width:110px"><button onclick="J(false)">Entra</button></div>
+<div id="g" style="display:none;width:100%;align-items:center;flex-direction:column"></div>
+<div id="md"></div><div id="of"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s=io(),$=x=>document.getElementById(x),e=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),L=n=>n+' λ';
+const tok=localStorage.tk||(localStorage.tk=Math.random().toString(36).slice(2));
+let me=-1,S=null,latest=null,cfg=null,code='',po=null,shown=[],tmr=[],pm=[],lc='',won=false,busy=false;
+const A=(a,pos)=>s.emit('act',{a,pos});
+function J(c){localStorage.nm=$('nm').value;s.emit('join',{code:$('cd').value,name:$('nm').value,token:tok,create:c})}
+$('nm').value=localStorage.nm||'';
+s.on('err',m=>alert(m));
+s.on('joined',d=>{me=d.me;cfg=d.cfg;code=d.code;$('j').style.display='none';$('g').style.display='flex'});
+s.on('state',x=>{latest=x;if(busy)return;
+ if(S&&S.started&&x.dice[0]&&String(x.dice)!==String(S.dice)){busy=true;shake();setTimeout(()=>{busy=false;S=latest;draw()},800)}
+ else{S=x;draw()}});
+const fc=n=>`<span class=die>${'⚀⚁⚂⚃⚄⚅'[n-1]}</span>`,R6=()=>1+Math.floor(Math.random()*6);
+function shake(){const d=$('dc');if(!d)return;d.classList.add('shake');const iv=setInterval(()=>d.innerHTML=fc(R6())+fc(R6()),70);setTimeout(()=>clearInterval(iv),780)}
+function gp(i){return i<=10?[11,11-i]:i<=20?[11-(i-10),1]:i<=30?[1,1+(i-20)]:[1+(i-30),11]}
+const IC={chance:'❓',chest:'📜',tax:'💰',jail:'⛓️',park:'🕊️',gojail:'👮',go:'🌳',station:'🏛️',util:'💧'};
+function draw(){
+ if(!S.started){$('g').innerHTML=`<h2>Stanza ${code}</h2><p style="color:#f6ecd2">Manda il link e questo codice agli amici</p>`+S.players.map(p=>`<div class=pl><span class=dot style="background:${p.color}"></span>${e(p.name)}</div>`).join('')+(me===0?`<button onclick="A('start')">Inizia (min 2 giocatori)</button>`:'<p style="color:#f6ecd2">In attesa dell\'host…</p>');return}
+ if(!$('bw'))$('g').innerHTML='<div class=wrap id=bw><div class=board id=bd></div><div id=tks></div></div><div class=side id=sd></div>';
+ board();side();moveTok();offer();
+ if(S.phase==='over'&&!won){won=true;for(let i=0;i<40;i++){const c=document.createElement('div');c.className='cf';c.textContent=['🎉','✨','🕊️','👑'][i%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+}
+function board(){
+ const B=cfg.board,P=S.players,cp=P[S.turn],mine=S.turn===me&&S.phase!=='over';
+ if(!po)po=JSON.parse(JSON.stringify(S.own));
+ let h='';
+ B.forEach((q,i)=>{const[r,c]=gp(i),o=S.own[i],pv=po[i],ow=o?P[o.o].color:'',ch=o&&(!pv||pv.h!==o.h||pv.o!==o.o||pv.m!==o.m);
+  h+=`<div class="sq${q.img?' ph':''}${o&&o.m?' m':''}${ch?' fl':''}${cp.pos===i?' cur':''}" style="grid-area:${r}/${c}${q.img?`;background-image:url('${e(q.img)}')`:''}${ow?`;box-shadow:inset 0 -6px ${ow}`:''}">${q.g?`<div class=b style="background:${cfg.colors[q.g]}"></div>`:''}<div class=art>${q.img?'':q.e||IC[q.k]||''}</div><div class=nm>${e(q.n)}</div>${o&&o.h?`<div class=ho>${o.h===5?'🏨':'🏠'.repeat(o.h)}</div>`:''}<div class=pr>${q.p?q.p+'λ':q.amt?'−'+q.amt+'λ':'&nbsp;'}</div></div>`});
+ po=JSON.parse(JSON.stringify(S.own));
+ let m=`<div class=mid><h1>MONOPOLI BIBLICO</h1><div class=dc id=dc>${fc(S.dice[0]||1)}${fc(S.dice[1]||1)}</div>`;
+ if(S.card){const k=S.card.t;m+=`<div class="card${lc!==k?' new':''}"><b>${S.card.k==='chance'?'❓ Imprevisti':'📜 Probabilità'}</b> (${e(S.card.who)})<br>${e(S.card.t)}</div>`;lc=k}else lc='';
+ if(S.phase==='over')m+=`<h3 style="color:#7a5412">🏆 Ha vinto ${e(S.winner)}!</h3>`;
+ else if(!mine)m+=`<p>Turno di <b>${e(cp.name)}</b></p>`;
+ else{const q=B[cp.pos];
+  if(S.phase==='roll'){m+=`<button onclick="A('roll')">🎲 Tira i dadi</button>`;if(cp.jail)m+=`<p>⛓️ In prigione</p><button class=g onclick="A('bail')">Paga 50 λ</button>`+(cp.free?`<button class=g onclick="A('card')">Usa carta</button>`:'')}
+  if(S.phase==='buy')m+=`<p>Comprare <b>${e(q.n)}</b> per ${L(q.p)}?</p><button onclick="A('buy')">Compra</button><button class=g onclick="A('skip')">No</button>`;
+  if(S.phase==='end')m+=`<button onclick="A('end')">${S.again?'🎲 Tira ancora (doppio)':'Fine turno'}</button>`;
+  if(S.phase==='debt')m+=`<p>⚠️ Sei in debito (${L(cp.money)}). Ipoteca o vendi case qui sotto.</p><button class=r onclick="A('bust')">Dichiara bancarotta</button>`}
+ $('bd').innerHTML=h+m+'</div>';
+}
+function moveTok(){
+ const box=$('tks');
+ S.players.forEach((p,i)=>{
+  let el=$('t'+i);if(!el){el=document.createElement('div');el.id='t'+i;box.appendChild(el);shown[i]=p.pos}
+  el.className='t'+(i===S.turn?' cur':'')+(p.alive?'':' x');el.style.background=p.color;
+  const d=(p.pos-shown[i]+40)%40;
+  if(!d){place(i);return}
+  clearTimeout(tmr[i]);
+  if(d>12){shown[i]=p.pos;place(i);return}
+  (function st(){shown[i]=(shown[i]+1)%40;place(i);if(shown[i]!==S.players[i].pos)tmr[i]=setTimeout(st,130)})();
+ });
+}
+function place(i){const[r,c]=gp(shown[i]),el=$('t'+i);el.style.left=((c-1)*100/11+.6+(i%3)*2.7)+'%';el.style.top=((r-1)*100/11+4.2+(i>2?2.9:0))+'%'}
+function side(){
+ const P=S.players,B=cfg.board,T=S.trade,mine=S.turn===me&&S.phase!=='over'&&S.phase!=='buy';let h='';
+ P.forEach((p,i)=>{const d=pm[i]!==undefined?p.money-pm[i]:0;pm[i]=p.money;
+  h+=`<div class="pl${i===me?' me':''}${i===S.turn?' tn':''}" style="${p.alive?'':'opacity:.4'}"><span class=dot style="background:${p.color}"></span><b>${e(p.name)}</b> <span class="mo${d>0?' up':d<0?' dn':''}">${L(p.money)}</span>${d?`<i class=fl2 style="color:${d>0?'#1a8f3a':'#c0392b'}">${d>0?'+':''}${d}</i>`:''}${p.jail?' ⛓️':''}${p.free?' 🎫'+p.free:''}${p.alive&&i!==me&&P[me].alive&&!T&&S.phase!=='over'?`<button class=s onclick="openTrade(${i})">⇄ Scambia</button>`:''}</div>`});
+ if(T&&T.from===me)h+=`<div class=pl>⏳ Offerta inviata a ${e(P[T.to].name)} <button class="s r" onclick="A('trej')">Annulla</button></div>`;
+ h+='<h4>Le tue proprietà</h4>';
+ Object.entries(S.own).filter(([i,o])=>o.o===me).forEach(([i,o])=>{const q=B[i];
+  h+=`<div class=pl>${q.g?`<span class=dot style="background:${cfg.colors[q.g]}"></span>`:''}${e(q.n)} ${o.m?'(ipotecata)':o.h?(o.h===5?'🏨':'🏠'+o.h):''}`+(mine?` ${q.k==='prop'?`<button class=s onclick="A('build',${i})">＋</button><button class=s onclick="A('sell',${i})">－</button>`:''}${o.m?`<button class="s g" onclick="A('unmort',${i})">Riscatta</button>`:`<button class="s g" onclick="A('mort',${i})">Ipoteca</button>`}`:'')+'</div>'});
+ h+=`<h4>Cronaca</h4><div class=lg id=lg>${S.log.map(e).join('<br>')}</div>`;
+ $('sd').innerHTML=h;$('lg').scrollTop=1e5;
+}
+function tradable(pi){const B=cfg.board;return Object.entries(S.own).filter(([i,o])=>o.o===pi&&!(B[i].g&&B.some((q,j)=>q.g===B[i].g&&S.own[j]&&S.own[j].h))).map(([i])=>+i)}
+function openTrade(to){
+ const B=cfg.board,lab=(c,pi)=>tradable(pi).map(i=>`<label><input type=checkbox class=${c} value=${i}> ${e(B[i].n)}${S.own[i].m?' (ipotecata)':''}</label>`).join('')||'<small>nessuna proprietà scambiabile</small>';
+ $('md').innerHTML=`<div class=mdl><div class=mc><h3>Scambio con ${e(S.players[to].name)}</h3><b>Tu dai</b><br><input type=number id=gm min=0 placeholder="λ da dare">${lab('gp',me)}<br><b>Tu ricevi</b><br><input type=number id=rm min=0 placeholder="λ da ricevere">${lab('rp',to)}<p><small>Non si possono scambiare proprietà con case sul gruppo di colore.</small></p><button onclick="sendTrade(${to})">Proponi</button><button class=g onclick="$('md').innerHTML=''">Chiudi</button></div></div>`}
+function sendTrade(to){const v=c=>[...document.querySelectorAll('.'+c+':checked')].map(x=>+x.value);
+ s.emit('act',{a:'trade',m:{to,gm:$('gm').value,rm:$('rm').value,gp:v('gp'),rp:v('rp')}});$('md').innerHTML=''}
+function offer(){const T=S.trade,el=$('of');if(!T||T.to!==me){el.innerHTML='';return}
+ const B=cfg.board,nm=i=>e(B[i].n),f=(m,p)=>[m?L(m):'',...p.map(nm)].filter(Boolean).join(', ')||'niente';
+ el.innerHTML=`<div class=mdl><div class=mc><h3>Offerta da ${e(S.players[T.from].name)}</h3><p><b>Ti dà:</b> ${f(T.gm,T.gp)}</p><p><b>Vuole:</b> ${f(T.rm,T.rp)}</p><button onclick="A('tacc')">Accetta</button><button class=r onclick="A('trej')">Rifiuta</button></div></div>`}
+</script></body></html>
